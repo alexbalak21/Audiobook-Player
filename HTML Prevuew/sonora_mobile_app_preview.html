@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11140f">
+<title>Sonora — Mobile Audiobooks</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#11140f;--panel:#1b2018;--panel2:#242a20;--line:#30382b;--text:#f4f3e9;--muted:#a1a896;--lime:#c8f36a;--lime2:#a9d94c;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:#080a07;color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;justify-content:center}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.app{width:100%;max-width:430px;min-height:100vh;background:var(--bg);position:relative;overflow:hidden;padding-bottom:calc(145px + var(--safe));box-shadow:0 0 80px #0008}
+header{padding:22px 22px 12px;display:flex;align-items:center;justify-content:space-between}
+.brand{font:800 21px Manrope;letter-spacing:-1px}.brand span{color:var(--lime)}
+.avatar{width:38px;height:38px;border-radius:50%;background:#3d4b2c;color:var(--lime);display:grid;place-items:center;font-weight:700}
+main{padding:0 20px}.eyebrow{color:var(--lime);font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+h1{font:800 30px/1.12 Manrope;letter-spacing:-1.3px;margin:8px 0 5px}.sub{color:var(--muted);font-size:13px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:27px 0 13px}.section-head h2{font:700 17px Manrope;margin:0;letter-spacing:-.4px}.link{background:none;color:var(--lime);font-size:12px;font-weight:700}
+.feature{margin-top:20px;padding:17px;border-radius:22px;background:linear-gradient(135deg,#303c27,#1c2419 70%);border:1px solid #46533a;display:flex;gap:15px;align-items:center}
+.cover{width:112px;flex:none;aspect-ratio:3/4;border-radius:13px;overflow:hidden;display:flex;align-items:end;padding:10px;box-shadow:0 8px 20px #0005;position:relative}
+.cover:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#d9b27b,#573f32 45%,#151c1c)}
+.cover.dex:before{background:linear-gradient(145deg,#d8c6a4,#a84f38 48%,#222c29)}
+.cover.guns:before{background:linear-gradient(145deg,#e1b979,#7c4c34 48%,#171d25)}
+.cover.hail:before{background:linear-gradient(145deg,#c7d7d1,#4e7e85 48%,#182e3b)}
+.cover.dune:before{background:linear-gradient(145deg,#e6c27b,#a56838 48%,#312a25)}
+.cover b{z-index:1;font:800 13px/1.05 Manrope;text-shadow:0 2px 6px #000a;letter-spacing:-.3px}
+.feature-copy{min-width:0}.feature-copy small{color:#d2dfc1;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:700}.feature-copy h3{font:800 19px/1.15 Manrope;margin:7px 0 4px}.feature-copy p{font-size:12px;color:#c0c8b7;margin:0 0 13px}
+.progress{height:4px;background:#ffffff30;border-radius:9px;overflow:hidden}.progress i{display:block;width:62%;height:100%;background:var(--lime);border-radius:9px}.progress-meta{display:flex;justify-content:space-between;color:#c0c8b7;font-size:10px;margin-top:6px}
+.continue-btn{background:var(--lime);color:#17200e;border-radius:30px;padding:9px 15px;font-size:11px;font-weight:800;margin-top:13px}
+.shelf{display:flex;gap:13px;overflow-x:auto;padding:1px 0 8px;scrollbar-width:none}.shelf::-webkit-scrollbar{display:none}
+.book{width:116px;flex:none}.book .cover{width:116px;margin-bottom:9px}.book h3{font:700 12px/1.3 Manrope;margin:0 0 3px}.book p{font-size:10px;color:var(--muted);margin:0}
+.pills{display:flex;gap:8px;overflow:auto;scrollbar-width:none;margin:17px 0 14px}.pill{white-space:nowrap;border:1px solid var(--line);border-radius:30px;padding:8px 13px;background:transparent;color:var(--muted);font-size:11px}.pill.active{background:var(--lime);color:#18200f;border-color:var(--lime);font-weight:700}
+.search{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 15px;color:var(--text);outline:none;font:13px 'DM Sans';margin:15px 0 0}
+.list-book{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid #ffffff0d}.list-book .cover{width:58px;border-radius:8px;padding:6px}.list-book .cover b{font-size:8px}.list-book .meta{flex:1;min-width:0}.list-book h3{font:700 13px Manrope;margin:0 0 4px}.list-book p{font-size:11px;color:var(--muted);margin:0}.dots{color:var(--muted);background:none;font-size:20px;padding:8px}
+.page{display:none}.page.active{display:block}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);padding:10px 16px calc(13px + var(--safe));background:linear-gradient(180deg,#11140fe8,#11140f 30%);z-index:5}
+.mini{height:58px;border:1px solid #3b4632;background:#22291e;border-radius:14px;display:flex;align-items:center;padding:7px 10px;gap:10px;margin-bottom:10px;box-shadow:0 7px 25px #0005}
+.mini .cover{width:38px;border-radius:6px;padding:3px}.mini .cover b{font-size:5px}.mini-info{flex:1;min-width:0}.mini-info b{font-size:11px;display:block}.mini-info span{font-size:9px;color:var(--muted)}.mini button{background:none;font-size:18px;padding:7px}
+.tabs{display:flex;justify-content:space-around}.tab{background:none;color:#899181;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;padding:3px 12px}.tab .ico{font-size:19px;line-height:1}.tab.active{color:var(--lime)}
+.overlay{position:fixed;inset:0;background:#090b08;z-index:10;max-width:430px;left:50%;transform:translateX(-50%);width:100%;display:none;padding:calc(18px + env(safe-area-inset-top)) 24px calc(25px + var(--safe));flex-direction:column}
+.overlay.open{display:flex}.player-top{display:flex;justify-content:space-between;align-items:center}.round{width:40px;height:40px;border-radius:50%;background:#20261c;color:var(--text);font-size:18px}.player-art{width:min(72vw,290px);aspect-ratio:1;margin:38px auto 25px;border-radius:24px;box-shadow:0 20px 55px #0008;display:grid;place-items:center;background:radial-gradient(circle at 70% 20%,#c9d6a1,#596b42 35%,#26321f 70%);font:800 35px Manrope;text-align:center;padding:30px;color:#17200f}
+.player-title{text-align:center;font:800 23px Manrope;margin:0 0 6px}.player-author{text-align:center;color:var(--muted);font-size:13px}
+.seek{margin-top:32px}.seek input{width:100%;accent-color:var(--lime)}.times{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:5px}
+.controls{display:flex;align-items:center;justify-content:space-around;margin:24px 0}.controls button{background:none;font-size:24px}.controls .play{width:66px;height:66px;border-radius:50%;background:var(--lime);color:#17200e;font-size:25px}
+.extras{display:flex;justify-content:space-around;color:var(--muted);font-size:11px}.extras button{background:none;color:inherit}
+.toast{position:fixed;z-index:30;bottom:150px;left:50%;transform:translateX(-50%);background:var(--lime);color:#17200e;padding:10px 15px;border-radius:30px;font-size:12px;font-weight:700;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
+@media(min-width:600px){body{padding:25px 0}.app{border-radius:30px;min-height:850px}.bottom{bottom:25px;border-radius:0 0 30px 30px}.overlay{border-radius:30px;top:25px;bottom:25px;height:calc(100% - 50px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">sono<span>ra</span><span style="color:var(--text)">.</span></div><div class="avatar">A</div></header>
+<main>
+<section class="page active" id="home">
+<div class="eyebrow">YOUR AUDIO WORLD</div><h1>Good evening.<br>Ready to listen?</h1><div class="sub">Pick up where your imagination left off.</div>
+<div class="feature"><div class="cover dex"><b>DARKLY<br>DREAMING<br>DEXTER</b></div><div class="feature-copy"><small>Continue listening</small><h3>Darkly Dreaming Dexter</h3><p>Jeff Lindsay · 6h 42m left</p><div class="progress"><i></i></div><div class="progress-meta"><span>2h 18m played</span><span>62%</span></div><button class="continue-btn" onclick="openPlayer()">▶ &nbsp; Resume</button></div></div>
+<div class="section-head"><h2>Made for your next chapter</h2><button class="link" onclick="showPage('library')">See all</button></div>
+<div class="shelf">
+<div class="book" onclick="openPlayer('The Gunslinger')"><div class="cover guns"><b>THE<br>GUNSLINGER</b></div><h3>The Gunslinger</h3><p>Stephen King</p></div>
+<div class="book" onclick="openPlayer('Project Hail Mary')"><div class="cover hail"><b>PROJECT<br>HAIL MARY</b></div><h3>Project Hail Mary</h3><p>Andy Weir</p></div>
+<div class="book" onclick="openPlayer('Dune')"><div class="cover dune"><b>DUNE</b></div><h3>Dune</h3><p>Frank Herbert</p></div>
+</div>
+<div class="section-head"><h2>Recently added</h2><button class="link" onclick="showPage('library')">Browse</button></div>
+<div class="list-book"><div class="cover dex"><b>DEARLY<br>DEVOTED</b></div><div class="meta"><h3>Dearly Devoted Dexter</h3><p>Jeff Lindsay · Dexter #2</p></div><button class="dots" onclick="toast('Added to your queue')">···</button></div>
+<div class="list-book"><div class="cover guns"><b>THE<br>DRAWING</b></div><div class="meta"><h3>The Drawing of the Three</h3><p>Stephen King · The Dark Tower #2</p></div><button class="dots" onclick="toast('Added to your queue')">···</button></div>
+</section>
+<section class="page" id="library">
+<div class="eyebrow">YOUR COLLECTION</div><h1>Library</h1><div class="sub">All your stories, in one place.</div>
+<input class="search" id="search" placeholder="⌕  Search books or authors…" oninput="filterBooks()">
+<div class="pills"><button class="pill active" onclick="filterChip(this,'All')">All books</button><button class="pill" onclick="filterChip(this,'Downloaded')">Downloaded</button><button class="pill" onclick="filterChip(this,'Unplayed')">Unplayed</button></div>
+<div id="bookList">
+<div class="list-book" data-title="Darkly Dreaming Dexter Jeff Lindsay"><div class="cover dex"><b>DEXTER</b></div><div class="meta"><h3>Darkly Dreaming Dexter</h3><p>Jeff Lindsay · In progress</p></div><span style="color:var(--lime);font-size:10px">62%</span></div>
+<div class="list-book" data-title="The Gunslinger Stephen King"><div class="cover guns"><b>THE<br>GUNSLINGER</b></div><div class="meta"><h3>The Gunslinger</h3><p>Stephen King · Downloaded</p></div><span style="color:var(--lime);font-size:10px">↓</span></div>
+<div class="list-book" data-title="Project Hail Mary Andy Weir"><div class="cover hail"><b>HAIL<br>MARY</b></div><div class="meta"><h3>Project Hail Mary</h3><p>Andy Weir · Unplayed</p></div><span style="color:var(--muted);font-size:10px">•••</span></div>
+<div class="list-book" data-title="Dune Frank Herbert"><div class="cover dune"><b>DUNE</b></div><div class="meta"><h3>Dune</h3><p>Frank Herbert · Downloaded</p></div><span style="color:var(--lime);font-size:10px">↓</span></div>
+<div class="list-book" data-title="Dearly Devoted Dexter Jeff Lindsay"><div class="cover dex"><b>DEARLY<br>DEVOTED</b></div><div class="meta"><h3>Dearly Devoted Dexter</h3><p>Jeff Lindsay · Unplayed</p></div><span style="color:var(--muted);font-size:10px">•••</span></div>
+</div>
+</section>
+<section class="page" id="series">
+<div class="eyebrow">READ IN ORDER</div><h1>Series</h1><div class="sub">Every story, in its proper sequence.</div>
+<div class="list-book"><div class="cover dex"><b>DEXTER</b></div><div class="meta"><h3>Dexter</h3><p>Jeff Lindsay · 2 audiobooks</p></div><button class="dots" onclick="toast('Opening Dexter series')">›</button></div>
+<div class="list-book"><div class="cover guns"><b>DARK<br>TOWER</b></div><div class="meta"><h3>The Dark Tower</h3><p>Stephen King · 2 audiobooks</p></div><button class="dots" onclick="toast('Opening The Dark Tower')">›</button></div>
+<div class="list-book"><div class="cover dune"><b>DUNE</b></div><div class="meta"><h3>Dune Chronicles</h3><p>Frank Herbert · 1 audiobook</p></div><button class="dots" onclick="toast('Opening Dune Chronicles')">›</button></div>
+</section>
+<section class="page" id="profile">
+<div class="eyebrow">YOUR ACCOUNT</div><h1>Settings</h1><div class="sub">Your listening, your way.</div>
+<div class="section-head"><h2>Cloud & downloads</h2></div>
+<div class="list-book"><div class="meta"><h3>Telegram connection</h3><p>Connected · Last sync just now</p></div><span style="color:var(--lime);font-size:11px">● Online</span></div>
+<div class="list-book"><div class="meta"><h3>Downloaded audiobooks</h3><p>2 books available offline</p></div><span>›</span></div>
+<div class="list-book"><div class="meta"><h3>Playback defaults</h3><p>1.0× speed · 15 min sleep timer</p></div><span>›</span></div>
+<div class="list-book"><div class="meta"><h3>Sync across devices</h3><p>Listening progress is up to date</p></div><button class="link" onclick="toast('Library synced')">Sync now</button></div>
+</section>
+</main>
+<div class="bottom">
+<div class="mini" onclick="openPlayer()"><div class="cover dex"><b>DEXTER</b></div><div class="mini-info"><b>Darkly Dreaming Dexter</b><span>Jeff Lindsay · Chapter 8</span></div><button id="miniPlay" onclick="event.stopPropagation();togglePlay()">Ⅱ</button><button onclick="event.stopPropagation();toast('Next chapter')">⏭</button></div>
+<nav class="tabs">
+<button class="tab active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Home</button>
+<button class="tab" data-page="library" onclick="showPage('library')"><span class="ico">▤</span>Library</button>
+<button class="tab" data-page="series" onclick="showPage('series')"><span class="ico">▦</span>Series</button>
+<button class="tab" data-page="profile" onclick="showPage('profile')"><span class="ico">◉</span>Profile</button>
+</nav></div>
+<div class="overlay" id="player">
+<div class="player-top"><button class="round" onclick="closePlayer()">⌄</button><span class="eyebrow">NOW PLAYING</span><button class="round" onclick="toast('More options')">···</button></div>
+<div class="player-art">DARKLY<br>DREAMING<br>DEXTER</div>
+<h2 class="player-title" id="playerTitle">Darkly Dreaming Dexter</h2><div class="player-author">Jeff Lindsay</div>
+<div class="seek"><input type="range" min="0" max="100" value="34" id="seek"><div class="times"><span>2:18:42</span><span>6:42:10</span></div></div>
+<div class="controls"><button onclick="toast('Back 15 seconds')">↶<small style="font-size:9px;display:block">15</small></button><button onclick="toast('Previous chapter')">⏮</button><button class="play" id="bigPlay" onclick="togglePlay()">Ⅱ</button><button onclick="toast('Next chapter')">⏭</button><button onclick="toast('Forward 30 seconds')">↷<small style="font-size:9px;display:block">30</small></button></div>
+<div class="extras"><button onclick="toast('Speed: 1.2×')">1.0× Speed</button><button onclick="toast('Sleep timer: 15 min')">◷ Sleep</button><button onclick="toast('Bookmark saved')">♧ Bookmark</button><button onclick="toast('Chapters opened')">☷ Chapters</button></div>
+</div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===id));window.scrollTo(0,0)}
+function openPlayer(title){document.getElementById('player').classList.add('open');if(title)document.getElementById('playerTitle').textContent=title}
+function closePlayer(){document.getElementById('player').classList.remove('open')}
+let playing=true;function togglePlay(){playing=!playing;document.getElementById('bigPlay').textContent=playing?'Ⅱ':'▶';document.getElementById('miniPlay').textContent=playing?'Ⅱ':'▶'}
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),1700)}
+function filterBooks(){let q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('#bookList .list-book').forEach(b=>b.style.display=b.dataset.title.toLowerCase().includes(q)?'flex':'none')}
+function filterChip(el,mode){document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');document.querySelectorAll('#bookList .list-book').forEach((b,i)=>{let show=mode==='All'||(mode==='Downloaded'&&[1,3].includes(i))||(mode==='Unplayed'&&[2,4].includes(i));b.style.display=show?'flex':'none'})}
+</script>
+</body></html>

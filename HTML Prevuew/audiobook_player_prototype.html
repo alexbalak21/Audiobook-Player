@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Audiobook Player — Production UI Prototype</title>
+<style>
+  :root {
+    --bg: #090D14;
+    --bg-elevated: #111824;
+    --surface: #161F2E;
+    --surface-hover: #1D283B;
+    --surface-glass: rgba(22, 31, 46, 0.86);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --accent: #38BDF8;
+    --accent-glow: rgba(56, 189, 248, 0.22);
+    --accent-text: #04101A;
+    --success: #34D399;
+    --warning: #FBBF24;
+    --telegram: #29B6F6;
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.55);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #131D2E 0%, #05070B 75%);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 16px 0;
+  }
+
+  /* Device Frame */
+  .device {
+    width: 100%;
+    max-width: 430px;
+    min-height: 860px;
+    max-height: 900px;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 36px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (max-width: 460px) {
+    body { padding: 0; background: var(--bg); }
+    .device { border-radius: 0; border: 0; max-height: none; min-height: 100vh; }
+  }
+
+  /* Top Status & Header */
+  .topbar {
+    padding: 18px 20px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, var(--bg) 70%, transparent);
+    z-index: 5;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #38BDF8, #2563EB);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 14px var(--accent-glow);
+  }
+
+  .brand-title { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; }
+
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sync-pill:hover { border-color: var(--accent); color: var(--text); }
+  .dot-live {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+  }
+
+  /* Scrollable Screen Container */
+  .screen {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 20px 165px;
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+
+  .view { display: none; animation: fadeIn 0.22s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Typography */
+  h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; margin: 6px 0 14px; }
+  h2 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; margin: 22px 0 12px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+  .section-link { font-size: 12px; font-weight: 600; color: var(--accent); cursor: pointer; }
+
+  /* Sync Resume Banner */
+  .sync-banner {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(37, 99, 235, 0.08));
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sync-banner-text { font-size: 12px; line-height: 1.4; color: var(--text); }
+  .sync-banner-text span { color: var(--accent); font-weight: 700; }
+  .sync-banner-btn {
+    background: var(--accent);
+    color: var(--accent-text);
+    border: 0;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Hero Continue Listening Card */
+  .hero-card {
+    background: linear-gradient(145deg, #192436, #111824);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  }
+  .hero-top { display: flex; gap: 15px; align-items: center; }
+  .cover {
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px;
+    color: #fff;
+  }
+  .cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
+    pointer-events: none;
+  }
+  .cover-tag {
+    align-self: flex-start;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(4px);
+  }
+  .cover-art-title { font-weight: 800; font-size: 12px; line-height: 1.15; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+
+  .hero-meta { flex: 1; min-width: 0; }
+  .series-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .hero-title { font-size: 17px; font-weight: 800; line-height: 1.25; margin-bottom: 4px; }
+  .hero-author { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+  .hero-chapter { font-size: 12px; color: var(--text-muted); }
+
+  .progress-wrap { margin: 14px 0; }
+  .progress-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 600; }
+  .progress-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #38BDF8, #60A5FA); border-radius: 999px; transition: width 0.3s ease; }
+
+  .hero-actions { display: flex; gap: 10px; }
+  .btn-primary {
+    flex: 1;
+    height: 44px;
+    border-radius: 14px;
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px var(--accent-glow);
+  }
+  .btn-secondary {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  /* Horizontal Shelf */
+  .shelf {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .shelf::-webkit-scrollbar { display: none; }
+  .shelf-item { width: 118px; flex-shrink: 0; cursor: pointer; }
+  .shelf-cover { width: 118px; height: 118px; margin-bottom: 8px; }
+  .shelf-title { font-size: 13px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shelf-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Search & Filter Chips */
+  .search-box {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .search-input {
+    width: 100%;
+    height: 44px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0 16px 0 40px;
+    font-size: 14px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 700;
+  }
+
+  /* List Cards (Books, Series, Authors) */
+  .list-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .list-card:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+  .badge-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .badge-local { background: rgba(52, 211, 153, 0.14); color: var(--success); }
+  .badge-cloud { background: rgba(41, 182, 246, 0.15); color: var(--telegram); }
+  .badge-format { background: rgba(255, 255, 255, 0.07); color: var(--text-secondary); }
+
+  .dl-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .dl-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Stacked Series Cover */
+  .series-stack { position: relative; width: 68px; height: 68px; flex-shrink: 0; }
+  .series-stack .back-card {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 62px;
+    height: 62px;
+    border-radius: 10px;
+    background: #27364F;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .series-stack .front-cover { position: relative; width: 64px; height: 64px; z-index: 1; }
+
+  /* Active Download Toast */
+  .download-bar {
+    background: linear-gradient(90deg, #162438, #1B2C44);
+    border: 1px solid rgba(41, 182, 246, 0.35);
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    margin-bottom: 14px;
+  }
+  .download-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .download-sub { font-size: 11px; color: var(--telegram); }
+
+  /* Floating Mini-Player */
+  .mini-player {
+    position: absolute;
+    bottom: 76px;
+    left: 14px;
+    right: 14px;
+    height: 62px;
+    background: var(--surface-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+    cursor: pointer;
+    z-index: 10;
+  }
+  .mini-progress {
+    position: absolute;
+    bottom: 0;
+    left: 14px;
+    right: 14px;
+    height: 2.5px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .mini-progress-fill { height: 100%; background: var(--accent); width: 42%; }
+  .mini-info { flex: 1; min-width: 0; }
+  .mini-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-sub { font-size: 11px; color: var(--text-secondary); }
+  .mini-play {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 68px;
+    background: rgba(11, 16, 25, 0.95);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 8px;
+    z-index: 10;
+  }
+  .nav-btn {
+    flex: 1;
+    height: 52px;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .nav-btn.active { color: var(--accent); }
+
+  /* Full-Screen Now Playing Sheet */
+  .player-sheet {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #162234 0%, #090D14 55%);
+    z-index: 30;
+    padding: 20px 24px 28px;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+  }
+  .player-sheet.open { transform: translateY(0); }
+
+  .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .player-artwork {
+    width: 220px;
+    height: 220px;
+    margin: 6px auto 20px;
+    border-radius: 22px;
+    box-shadow: 0 22px 45px rgba(0,0,0,0.65);
+    padding: 18px;
+  }
+
+  .player-title { font-size: 21px; font-weight: 800; text-align: center; margin-bottom: 4px; }
+  .player-author { font-size: 14px; color: var(--text-secondary); text-align: center; margin-bottom: 6px; }
+  .player-chapter-pill {
+    margin: 0 auto 20px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Interactive Scrubber */
+  .scrubber { width: 100%; accent-color: var(--accent); cursor: pointer; margin-bottom: 6px; }
+  .time-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; margin-bottom: 20px; }
+
+  .transport {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin-bottom: 26px;
+  }
+  .skip-btn {
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .main-play-btn {
+    width: 74px;
+    height: 74px;
+    border-radius: 24px;
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-text);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 10px 28px var(--accent-glow);
+    cursor: pointer;
+  }
+
+  .player-tools {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: auto;
+  }
+  .tool-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 6px;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .tool-btn span { color: var(--accent); font-size: 12px; }
+
+  /* Chapter Drawer Modal inside Player */
+  .chapter-modal {
+    position: absolute;
+    inset: 90px 0 0 0;
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border-strong);
+    border-radius: 24px 24px 0 0;
+    padding: 18px 20px;
+    z-index: 40;
+    display: none;
+    flex-direction: column;
+  }
+  .chapter-modal.open { display: flex; }
+  .chapter-item {
+    padding: 12px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+  }
+  .chapter-item.current { background: rgba(56, 189, 248, 0.14); color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="device">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#04101A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">Audiobook Player</div>
+        <div class="brand-sub"><span class="dot-live"></span> alwaysdata + Telegram</div>
+      </div>
+    </div>
+    <button class="sync-pill" onclick="triggerSync()" id="syncBtn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      <span id="syncText">Synced</span>
+    </button>
+  </div>
+
+  <!-- Main Scrollable Viewport -->
+  <div class="screen">
+
+    <!-- VIEW 1: HOME -->
+    <div class="view active" id="view-home">
+      <h1>Continue listening</h1>
+
+      <!-- Cross-Device Resume Prompt -->
+      <div class="sync-banner" id="resumeBanner">
+        <div class="sync-banner-text">
+          <span>Windows Web App</span> is ahead at <b>Ch. 8 · 04:15</b>
+        </div>
+        <button class="sync-banner-btn" onclick="acceptRemoteSync()">Sync Here</button>
+      </div>
+
+      <!-- Hero Active Book -->
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="cover" style="width:94px;height:94px;background:linear-gradient(145deg,#991B1B,#1E1B4B);">
+            <span class="cover-tag">M4B</span>
+            <span class="cover-art-title">DARKLY DREAMING DEXTER</span>
+          </div>
+          <div class="hero-meta">
+            <div class="series-pill">Dexter · Book 1</div>
+            <div class="hero-title" id="heroTitle">Darkly Dreaming Dexter</div>
+            <div class="hero-author">Jeff Lindsay · Narr. Jeff Lindsay</div>
+            <div class="hero-chapter" id="heroChap">Chapter 7 of 24 · 3h 12m left</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-labels">
+            <span id="heroPct">58% completed</span>
+            <span>4h 32m / 7h 44m</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="heroBar" style="width: 58%;"></div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="openPlayer()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Resume Book
+          </button>
+          <button class="btn-secondary" onclick="openChapters()">Chapters</button>
+        </div>
+      </div>
+
+      <h2>In progress <span class="section-link" onclick="switchTab('books')">See all</span></h2>
+      <div class="shelf" id="inProgressShelf"></div>
+
+      <h2>Recently added <span class="section-link" onclick="switchTab('books')">Telegram & Local</span></h2>
+      <div id="recentList"></div>
+    </div>
+
+    <!-- VIEW 2: ALL BOOKS -->
+    <div class="view" id="view-books">
+      <h1>Library</h1>
+      <div class="search-box">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search title, author, series, or ASIN..." oninput="renderBooks()" />
+      </div>
+
+      <div class="chips" id="bookChips">
+        <button class="chip active" onclick="setFilter('all', this)">All (6)</button>
+        <button class="chip" onclick="setFilter('local', this)">Downloaded</button>
+        <button class="chip" onclick="setFilter('cloud', this)">Telegram Cloud</button>
+        <button class="chip" onclick="setFilter('progress', this)">In Progress</button>
+      </div>
+
+      <div id="allBooksList"></div>
+    </div>
+
+    <!-- VIEW 3: BY SERIES -->
+    <div class="view" id="view-series">
+      <h1>By series</h1>
+
+      <!-- Live Telegram Download Progress Bar -->
+      <div class="download-bar" id="dlToast">
+        <div class="download-top">
+          <span>Downloading: Dearly Devoted Dexter</span>
+          <span class="download-sub" id="dlStatus">Part 9 / 24 · 38%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="dlBar" style="width: 38%; background: var(--telegram);"></div>
+        </div>
+      </div>
+
+      <div id="seriesList"></div>
+    </div>
+
+    <!-- VIEW 4: BY AUTHOR -->
+    <div class="view" id="view-authors">
+      <h1>By author</h1>
+      <div id="authorsList"></div>
+    </div>
+
+  </div>
+
+  <!-- Floating Mini-Player -->
+  <div class="mini-player" onclick="openPlayer()">
+    <div class="cover" style="width:42px;height:42px;padding:4px;border-radius:9px;background:linear-gradient(145deg,#991B1B,#1E1B4B);">
+      <span style="font-size:8px;font-weight:800;">DX1</span>
+    </div>
+    <div class="mini-info">
+      <div class="mini-title">Darkly Dreaming Dexter</div>
+      <div class="mini-sub" id="miniSub">Ch. 7 · 18:42 / 32:10 · 1.25x</div>
+    </div>
+    <button class="mini-play" onclick="event.stopPropagation(); togglePlay()">
+      <svg id="miniPlayIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    </button>
+    <div class="mini-progress"><div class="mini-progress-fill" id="miniBar"></div></div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" data-tab="books" onclick="switchTab('books')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      All Books
+    </button>
+    <button class="nav-btn" data-tab="series" onclick="switchTab('series')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      Series
+    </button>
+    <button class="nav-btn" data-tab="authors" onclick="switchTab('authors')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Authors
+    </button>
+  </nav>
+
+  <!-- Full-Screen Now Playing Sheet -->
+  <div class="player-sheet" id="playerSheet">
+    <div class="sheet-header">
+      <button class="icon-btn" onclick="closePlayer()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <span class="badge badge-local">LOCAL M4B · SYNCED</span>
+      <button class="icon-btn" onclick="openChapters()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="cover player-artwork" style="background:linear-gradient(145deg,#991B1B,#1E1B4B);">
+      <span class="cover-tag">ASIN: B002V5D16E</span>
+      <span class="cover-art-title" style="font-size:20px;">DARKLY DREAMING DEXTER</span>
+    </div>
+
+    <div class="player-title">Darkly Dreaming Dexter</div>
+    <div class="player-author">Jeff Lindsay · Dexter #1</div>
+    <div class="player-chapter-pill" id="sheetChapPill" onclick="openChapters()">Chapter 7 of 24 · The Ice Truck</div>
+
+    <input type="range" class="scrubber" id="scrubber" min="0" max="1930" value="1122" oninput="scrub(this.value)" />
+    <div class="time-row">
+      <span id="elapsedTime">18:42</span>
+      <span id="remainingTime">-13:28</span>
+    </div>
+
+    <div class="transport">
+      <button class="skip-btn" onclick="skip(-15)">-15s</button>
+      <button class="main-play-btn" onclick="togglePlay()">
+        <svg id="sheetPlayIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </button>
+      <button class="skip-btn" onclick="skip(30)">+30s</button>
+    </div>
+
+    <div class="player-tools">
+      <button class="tool-btn" onclick="cycleSpeed()">Speed<span id="speedVal">1.25x</span></button>
+      <button class="tool-btn" onclick="cycleSleep()">Sleep<span id="sleepVal">30m</span></button>
+      <button class="tool-btn" onclick="openChapters()">Chapters<span>24</span></button>
+      <button class="tool-btn" onclick="addBookmark()">Bookmark<span id="bmVal">+ Save</span></button>
+    </div>
+
+    <!-- Chapter Drawer -->
+    <div class="chapter-modal" id="chapterModal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <b style="font-size:16px;">Chapters (24)</b>
+        <button class="icon-btn" onclick="closeChapters()">✕</button>
+      </div>
+      <div style="overflow-y:auto;flex:1;" id="chapterList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const books = [
+    { id: 1, title: "Darkly Dreaming Dexter", author: "Jeff Lindsay", series: "Dexter", index: 1, source: "local", format: "M4B", duration: "7h 44m", progress: 58, color: "linear-gradient(145deg,#991B1B,#1E1B4B)", short: "DX1" },
+    { id: 2, title: "Dearly Devoted Dexter", author: "Jeff Lindsay", series: "Dexter", index: 2, source: "cloud", format: "24 MP3s", duration: "8h 15m", progress: 0, color: "linear-gradient(145deg,#7F1D1D,#0F172A)", short: "DX2" },
+    { id: 3, title: "The Gunslinger", author: "Stephen King", series: "The Dark Tower", index: 1, source: "local", format: "M4B", duration: "7h 18m", progress: 34, color: "linear-gradient(145deg,#92400E,#1E293B)", short: "DT1" },
+    { id: 4, title: "The Drawing of the Three", author: "Stephen King", series: "The Dark Tower", index: 2, source: "local", format: "18 M4As", duration: "12h 40m", progress: 12, color: "linear-gradient(145deg,#B45309,#0F172A)", short: "DT2" },
+    { id: 5, title: "Project Hail Mary", author: "Andy Weir", series: "Standalone", index: null, source: "local", format: "M4B", duration: "16h 10m", progress: 76, color: "linear-gradient(145deg,#0369A1,#0F172A)", short: "PHM" },
+    { id: 6, title: "Dune", author: "Frank Herbert", series: "Dune Chronicles", index: 1, source: "cloud", format: "32 MP3s", duration: "21h 02m", progress: 21, color: "linear-gradient(145deg,#D97706,#451A03)", short: "DUN" }
+  ];
+
+  let currentFilter = 'all';
+  let isPlaying = false;
+  let currentSec = 1122;
+  const totalSec = 1930;
+  const speeds = ["1.0x", "1.25x", "1.5x", "1.75x", "2.0x"];
+  let speedIdx = 1;
+  const sleeps = ["Off", "15m", "30m", "45m", "End Ch."];
+  let sleepIdx = 2;
+
+  function renderHome() {
+    const shelf = document.getElementById('inProgressShelf');
+    shelf.innerHTML = books.filter(b => b.progress > 0).map(b => `
+      <div class="shelf-item" onclick="openPlayer()">
+        <div class="cover shelf-cover" style="background:${b.color}">
+          <span class="cover-tag">${b.progress}%</span>
+          <span class="cover-art-title">${b.title.toUpperCase()}</span>
+        </div>
+        <div class="shelf-title">${b.title}</div>
+        <div class="shelf-sub">${b.author}</div>
+      </div>
+    `).join('');
+
+    const recent = document.getElementById('recentList');
+    recent.innerHTML = books.slice(1, 4).map(b => bookCardHTML(b)).join('');
+  }
+
+  function bookCardHTML(b) {
+    const isCloud = b.source === 'cloud';
+    return `
+      <div class="list-card" onclick="openPlayer()">
+        <div class="cover" style="width:62px;height:62px;padding:6px;background:${b.color}">
+          <span style="font-size:10px;font-weight:800;">${b.short}</span>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.title}</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${b.author} ${b.series !== 'Standalone' ? '· ' + b.series + ' #' + b.index : ''}</div>
+          <div class="badge-row">
+            <span class="badge ${isCloud ? 'badge-cloud' : 'badge-local'}">${isCloud ? '☁ Telegram' : '✓ Downloaded'}</span>
+            <span class="badge badge-format">${b.format} · ${b.duration}</span>
+          </div>
+        </div>
+        ${isCloud ? `<button class="dl-btn" title="Download from Telegram" onclick="event.stopPropagation(); startDownload('${b.title}')">↓</button>` : ''}
+      </div>
+    `;
+  }
+
+  function renderBooks() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = books.filter(b => {
+      const matchQ = b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.series.toLowerCase().includes(q);
+      if (!matchQ) return false;
+      if (currentFilter === 'local') return b.source === 'local';
+      if (currentFilter === 'cloud') return b.source === 'cloud';
+      if (currentFilter === 'progress') return b.progress > 0;
+      return true;
+    });
+    document.getElementById('allBooksList').innerHTML = filtered.map(bookCardHTML).join('');
+  }
+
+  function renderSeries() {
+    const groups = {};
+    books.forEach(b => {
+      if (!groups[b.series]) groups[b.series] = [];
+      groups[b.series].push(b);
+    });
+    document.getElementById('seriesList').innerHTML = Object.entries(groups).map(([name, items]) => {
+      const dlCount = items.filter(i => i.source === 'local').length;
+      const cloudCount = items.length - dlCount;
+      return `
+        <div class="list-card" onclick="switchTab('books')">
+          <div class="series-stack">
+            <div class="back-card"></div>
+            <div class="cover front-cover" style="background:${items[0].color};padding:7px;">
+              <span class="cover-tag">${items.length} BKS</span>
+              <span style="font-size:10px;font-weight:800;">${name.toUpperCase()}</span>
+            </div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:15px;font-weight:800;">${name}</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${items[0].author}</div>
+            <div class="badge-row">
+              ${dlCount ? `<span class="badge badge-local">${dlCount} downloaded</span>` : ''}
+              ${cloudCount ? `<span class="badge badge-cloud">${cloudCount} in Telegram</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAuthors() {
+    const groups = {};
+    books.forEach(b => {
+      if (!groups[b.author]) groups[b.author] = [];
+      groups[b.author].push(b);
+    });
+    document.getElementById('authorsList').innerHTML = Object.entries(groups).map(([author, items]) => `
+      <div class="list-card" onclick="switchTab('books')">
+        <div style="width:52px;height:52px;border-radius:50%;background:var(--bg-elevated);border:1px solid var(--border-strong);display:grid;place-items:center;font-weight:800;color:var(--accent);flex-shrink:0;">
+          ${author.split(' ').map(n => n[0]).join('')}
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:15px;font-weight:700;">${author}</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${items.length} audiobook${items.length > 1 ? 's' : ''} · ${[...new Set(items.map(i => i.series))].join(', ')}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderChapters() {
+    const list = document.getElementById('chapterList');
+    list.innerHTML = Array.from({ length: 12 }, (_, i) => {
+      const ch = i + 1;
+      const isCur = ch === 7;
+      return `
+        <div class="chapter-item ${isCur ? 'current' : ''}" onclick="selectChapter(${ch})">
+          <span>Chapter ${ch}${ch === 7 ? ' · The Ice Truck' : ''}</span>
+          <span style="font-size:11px;color:var(--text-muted);">32:10</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + tab).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  }
+
+  function setFilter(f, el) {
+    currentFilter = f;
+    document.querySelectorAll('#bookChips .chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderBooks();
+  }
+
+  function openPlayer() { document.getElementById('playerSheet').classList.add('open'); }
+  function closePlayer() { document.getElementById('playerSheet').classList.remove('open'); }
+  function openChapters() { openPlayer(); document.getElementById('chapterModal').classList.add('open'); }
+  function closeChapters() { document.getElementById('chapterModal').classList.remove('open'); }
+
+  function selectChapter(ch) {
+    document.getElementById('sheetChapPill').textContent = `Chapter ${ch} of 24`;
+    document.getElementById('heroChap').textContent = `Chapter ${ch} of 24 · 2h 40m left`;
+    closeChapters();
+  }
+
+  function togglePlay() {
+    isPlaying = !isPlaying;
+    const svg = isPlaying
+      ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+      : '<polygon points="5 3 19 12 5 21 5 3"/>';
+    document.getElementById('miniPlayIcon').innerHTML = svg;
+    document.getElementById('sheetPlayIcon').innerHTML = svg;
+  }
+
+  function fmt(s) {
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${r < 10 ? '0' : ''}${r}`;
+  }
+
+  function scrub(val) {
+    currentSec = parseInt(val, 10);
+    document.getElementById('elapsedTime').textContent = fmt(currentSec);
+    document.getElementById('remainingTime').textContent = '-' + fmt(totalSec - currentSec);
+    document.getElementById('miniBar').style.width = Math.round((currentSec / totalSec) * 100) + '%';
+  }
+
+  function skip(delta) {
+    const next = Math.max(0, Math.min(totalSec, currentSec + delta));
+    document.getElementById('scrubber').value = next;
+    scrub(next);
+  }
+
+  function cycleSpeed() {
+    speedIdx = (speedIdx + 1) % speeds.length;
+    document.getElementById('speedVal').textContent = speeds[speedIdx];
+  }
+
+  function cycleSleep() {
+    sleepIdx = (sleepIdx + 1) % sleeps.length;
+    document.getElementById('sleepVal').textContent = sleeps[sleepIdx];
+  }
+
+  function addBookmark() {
+    const el = document.getElementById('bmVal');
+    el.textContent = '✓ Saved';
+    setTimeout(() => { el.textContent = '+ Save'; }, 1400);
+  }
+
+  function triggerSync() {
+    const txt = document.getElementById('syncText');
+    txt.textContent = 'Syncing...';
+    setTimeout(() => { txt.textContent = 'Synced ✓'; }, 600);
+  }
+
+  function acceptRemoteSync() {
+    document.getElementById('heroChap').textContent = 'Chapter 8 of 24 · 2h 48m left';
+    document.getElementById('heroPct').textContent = '64% completed';
+    document.getElementById('heroBar').style.width = '64%';
+    document.getElementById('sheetChapPill').textContent = 'Chapter 8 of 24';
+    document.getElementById('resumeBanner').style.display = 'none';
+    triggerSync();
+  }
+
+  function startDownload(title) {
+    switchTab('series');
+    document.getElementById('dlToast').querySelector('span').textContent = 'Downloading: ' + title;
+    document.getElementById('dlStatus').textContent = 'Part 1 / 24 · 4%';
+    document.getElementById('dlBar').style.width = '4%';
+  }
+
+  setInterval(() => {
+    if (isPlaying && currentSec < totalSec) skip(1);
+  }, 1000);
+
+  renderHome();
+  renderBooks();
+  renderSeries();
+  renderAuthors();
+  renderChapters();
+</script>
+</body>
+</html>
